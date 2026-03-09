@@ -1,0 +1,114 @@
+# ============================================================
+# robots.txt — Alle Crawler und KI-Bots abgewiesen
+# ============================================================
+
+# Alle Standard-Crawler
+User-agent: *
+Disallow: /
+
+# Google
+User-agent: Googlebot
+Disallow: /
+
+User-agent: Googlebot-Image
+Disallow: /
+
+User-agent: Googlebot-Video
+Disallow: /
+
+User-agent: AdsBot-Google
+Disallow: /
+
+# Bing / Microsoft
+User-agent: Bingbot
+Disallow: /
+
+User-agent: MSNBot
+Disallow: /
+
+# Apple
+User-agent: Applebot
+Disallow: /
+
+# KI-Crawler — OpenAI
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+
+# KI-Crawler — Anthropic
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+# KI-Crawler — Google AI
+User-agent: Google-Extended
+Disallow: /
+
+# KI-Crawler — Meta
+User-agent: FacebookBot
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+# KI-Crawler — Amazon
+User-agent: Amazonbot
+Disallow: /
+
+# KI-Crawler — Cohere
+User-agent: cohere-ai
+Disallow: /
+
+# KI-Crawler — Common Crawl (Trainingsdaten)
+User-agent: CCBot
+Disallow: /
+
+# KI-Crawler — Perplexity
+User-agent: PerplexityBot
+Disallow: /
+
+# KI-Crawler — Diffbot
+User-agent: Diffbot
+Disallow: /
+
+# KI-Crawler — ByteDance / TikTok
+User-agent: Bytespider
+Disallow: /
+
+# KI-Crawler — Apple AI
+User-agent: Applebot-Extended
+Disallow: /
+
+# Archivierung
+User-agent: ia_archiver
+Disallow: /
+
+User-agent: archive.org_bot
+Disallow: /
+
+# SEO-Tools
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
+# Scraper
+User-agent: PetalBot
+Disallow: /
+
+User-agent: DataForSeoBot
+Disallow: /

@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>fieps3000</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #111110;
+    --paper: #161614;
+    --ink: #e8e6e1;
+    --ink-2: #8a8880;
+    --ink-3: #4a4945;
+    --line: #252422;
+    --accent: #5b8af5;
+    --tag-bg: #1e1d1b;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  html, body { height: 100%; }
+
+  html { font-size: 115%; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--line);
+    padding: 0 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+    background: var(--paper);
+    position: sticky; top: 0; z-index: 50;
+    flex-shrink: 0;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .doc-count {
+    font-family: var(--mono);
+    font-size: .7rem;
+    color: #7a7870;
+    letter-spacing: .05em;
+  }
+
+  /* SEARCH BAR */
+  .search-row {
+    border-bottom: 1px solid var(--line);
+    padding: .75rem 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--paper);
+    flex-shrink: 0;
+  }
+  .search-icon { color: #7a7870; font-size: .85rem; }
+  .search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--mono);
+    font-size: .8rem;
+    color: var(--ink);
+    outline: none;
+    letter-spacing: .03em;
+  }
+  .search-input::placeholder { color: #7a7870; }
+  .filter-btns {
+    display: flex;
+    gap: .4rem;
+  }
+  .filter-btn {
+    font-family: var(--mono);
+    font-size: .65rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: .25rem .75rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 340px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+    background: var(--paper);
+  }
+
+  .sidebar-section-title {
+    font-family: var(--mono);
+    font-size: .62rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 1.2rem 1.5rem .6rem;
+    position: sticky; top: 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    z-index: 1;
+  }
+
+  /* URL EMBED ZONE */
+  .url-zone {
+    margin: 0 1.5rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+  }
+  .url-zone-header {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .6rem .85rem;
+    cursor: pointer;
+  }
+  .url-zone-icon {
+    font-size: .75rem;
+    color: var(--ink-3);
+  }
+  .url-zone-label {
+    font-family: var(--mono);
+    font-size: .65rem;
+    color: var(--ink-2);
+    letter-spacing: .05em;
+    flex: 1;
+  }
+  .url-zone-toggle {
+    font-family: var(--mono);
+    font-size: .85rem;
+    color: var(--ink-3);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0 .2rem;
+    line-height: 1;
+    transition: color .15s;
+  }
+  .url-zone-toggle:hover { color: var(--accent); }
+  .url-zone-body {
+    padding: .5rem .85rem .85rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+  .url-input, .url-name-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: .68rem;
+    padding: .45rem .7rem;
+    outline: none;
+    letter-spacing: .02em;
+    transition: border-color .15s;
+  }
+  .url-input:focus, .url-name-input:focus { border-color: var(--accent); }
+  .url-input::placeholder, .url-name-input::placeholder { color: var(--ink-3); }
+  .url-add-btn {
+    font-family: var(--mono);
+    font-size: .65rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: .4rem .75rem;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    transition: all .15s;
+    align-self: flex-end;
+  }
+  .url-add-btn:hover { background: var(--accent); color: var(--bg); }
+
+  /* UPLOAD AREA */
+  .upload-zone {
+    margin: 1rem 1.5rem;
+    border: 1.5px dashed var(--line);
+    border-radius: 2px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(45,91,227,.03);
+  }
+  .upload-icon {
+    font-size: 1.2rem;
+    margin-bottom: .5rem;
+    opacity: .4;
+  }
+  .upload-zone p {
+    font-family: var(--mono);
+    font-size: .7rem;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .upload-zone strong { color: var(--accent); font-weight: 400; }
+  #fileInput { display: none; }
+
+  /* DOCUMENT LIST */
+  .doc-list { padding-bottom: 2rem; }
+
+  .doc-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .9rem 1.5rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--line);
+    transition: background .1s;
+    position: relative;
+  }
+  .doc-item:hover { background: var(--bg); }
+  .doc-item.active { background: var(--bg); }
+  .doc-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--accent);
+  }
+  .doc-icon {
+    font-family: var(--mono);
+    font-size: .65rem;
+    color: var(--ink-3);
+    margin-top: .15rem;
+    flex-shrink: 0;
+    width: 18px;
+  }
+  .doc-meta { flex: 1; min-width: 0; }
+  .doc-name {
+    font-size: .875rem;
+    font-weight: 400;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: .2rem;
+  }
+  .doc-info {
+    font-family: var(--mono);
+    font-size: .62rem;
+    color: var(--ink-3);
+    letter-spacing: .03em;
+  }
+  .doc-delete {
+    opacity: 0;
+    background: rgba(192, 57, 43, 0.12);
+    border: 1px solid rgba(192, 57, 43, 0.35);
+    border-radius: 3px;
+    color: #e05a4a;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    padding: .35rem .6rem;
+    transition: all .15s;
+    flex-shrink: 0;
+    line-height: 1;
+    min-width: 28px;
+    text-align: center;
+  }
+  .doc-item:hover .doc-delete { opacity: 1; }
+  .doc-delete:hover {
+    background: #c0392b;
+    border-color: #c0392b;
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    padding: 3rem 1.5rem;
+    text-align: center;
+  }
+  .empty-state p {
+    font-family: var(--mono);
+    font-size: .72rem;
+    color: var(--ink-3);
+    line-height: 1.8;
+  }
+
+  /* READER */
+  .reader {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4rem 6rem;
+    max-width: 860px;
+  }
+
+  .reader-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    gap: 1rem;
+  }
+  .reader-welcome .big-icon {
+    font-size: 2rem;
+    opacity: .15;
+    margin-bottom: .5rem;
+  }
+  .reader-welcome h2 {
+    font-family: var(--mono);
+    font-size: .9rem;
+    font-weight: 400;
+    color: var(--ink-2);
+    letter-spacing: .05em;
+  }
+  .reader-welcome p {
+    font-family: var(--mono);
+    font-size: .72rem;
+    color: var(--ink-3);
+    max-width: 320px;
+    line-height: 1.7;
+  }
+
+  .reader-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .reader-title {
+    font-family: var(--sans);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+    margin-bottom: .75rem;
+  }
+  .reader-stats {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .reader-stat {
+    font-family: var(--mono);
+    font-size: .65rem;
+    color: var(--ink-3);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .reader-stat span { color: var(--ink-2); }
+
+  .reader-body {
+    font-size: .95rem;
+    line-height: 1.85;
+    color: #c8c6c0;
+    white-space: pre-wrap;
+    font-family: var(--sans);
+    font-weight: 300;
+    word-break: break-word;
+  }
+
+  /* TAG INPUT */
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    margin-bottom: 1.2rem;
+    align-items: center;
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: .62rem;
+    letter-spacing: .06em;
+    padding: .2rem .6rem;
+    background: var(--tag-bg);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .tag:hover { background: var(--line); }
+
+  /* TOOLBAR */
+  .reader-toolbar {
+    position: sticky;
+    bottom: 0;
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    padding: .6rem 6rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .toolbar-left {
+    font-family: var(--mono);
+    font-size: .65rem;
+    color: var(--ink-3);
+    letter-spacing: .05em;
+  }
+  .toolbar-right { display: flex; gap: .5rem; }
+  .tool-btn {
+    font-family: var(--mono);
+    font-size: .65rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: .3rem .9rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .tool-btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* FONT SIZE CONTROLS */
+  .font-size-sm .reader-body { font-size: .85rem; }
+  .font-size-lg .reader-body { font-size: 1.1rem; }
+  .font-size-xl .reader-body { font-size: 1.25rem; line-height: 2; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+  /* ADD TAG FORM */
+  .add-tag-input {
+    font-family: var(--mono);
+    font-size: .62rem;
+    border: 1px dashed var(--line);
+    background: transparent;
+    padding: .2rem .6rem;
+    color: var(--ink);
+    outline: none;
+    width: 90px;
+    letter-spacing: .04em;
+  }
+  .add-tag-input::placeholder { color: var(--ink-3); }
+
+  /* ── MOBILE NAVIGATION TABS ─────────────────────────────────────────────── */
+  .mobile-tabs {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    /* Base layout */
+    html { font-size: 100%; }
+
+    body { overflow: hidden; height: 100dvh; }
+
+    /* Header */
+    header {
+      padding: 0 1rem;
+      height: 48px;
+    }
+
+    /* Search row */
+    .search-row {
+      padding: .6rem 1rem;
+      gap: .6rem;
+      flex-wrap: wrap;
+    }
+    .filter-btns {
+      width: 100%;
+      display: flex;
+      gap: .3rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-btns::-webkit-scrollbar { display: none; }
+    .filter-btn {
+      flex-shrink: 0;
+      font-size: .6rem;
+      padding: .3rem .8rem;
+      min-height: 32px;
+    }
+    .search-input { font-size: .85rem; }
+
+    /* Mobile tab bar */
+    .mobile-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+      flex-shrink: 0;
+    }
+    .mobile-tab {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: .62rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      padding: .7rem .5rem;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+    }
+    .mobile-tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--accent);
+    }
+    .mobile-tab-badge {
+      display: inline-block;
+      margin-left: .35rem;
+      font-size: .55rem;
+      background: var(--tag-bg);
+      color: var(--ink-3);
+      padding: .05rem .35rem;
+      border-radius: 2px;
+    }
+
+    /* Layout: full-height panel switching */
+    .layout {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sidebar panel */
+    .sidebar {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      border-right: none;
+      border-bottom: none;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transition: transform .25s ease, opacity .25s ease;
+      z-index: 2;
+    }
+    .sidebar.panel-hidden {
+      transform: translateX(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Reader panel */
+    .reader {
+      position: absolute;
+      inset: 0;
+      padding: 1.5rem 1rem 1.5rem;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      transition: transform .25s ease, opacity .25s ease;
+    }
+    .reader.panel-hidden {
+      transform: translateX(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Upload zone */
+    .upload-zone {
+      margin: .75rem 1rem;
+      padding: 1.25rem .75rem;
+    }
+
+    /* Doc list items — bigger touch targets */
+    .doc-item {
+      padding: .85rem 1rem;
+      min-height: 60px;
+    }
+    .doc-delete {
+      opacity: 1;
+      padding: .5rem .75rem;
+      min-width: 36px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Reader header */
+    .reader-header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+    }
+    .reader-title { font-size: 1.2rem; }
+    .reader-stats { gap: 1rem; }
+
+    /* Toolbar */
+    .reader-toolbar {
+      padding: .5rem .75rem;
+      flex-wrap: wrap;
+      gap: .4rem;
+    }
+    .toolbar-left {
+      width: 100%;
+      font-size: .6rem;
+    }
+    .toolbar-right {
+      width: 100%;
+      gap: .35rem;
+    }
+    .tool-btn {
+      flex: 1;
+      text-align: center;
+      padding: .5rem .4rem;
+      font-size: .6rem;
+      min-height: 36px;
+    }
+
+    /* Password overlay */
+    .pw-box {
+      width: calc(100vw - 2rem);
+      max-width: 340px;
+      padding: 2rem 1.5rem;
+    }
+    .pw-input { font-size: 1rem; padding: .7rem .85rem; }
+    .pw-btn { padding: .75rem; font-size: .72rem; min-height: 44px; }
+
+    /* Delete modal */
+    .del-box {
+      width: calc(100vw - 2rem);
+      max-width: 360px;
+      padding: 1.5rem 1.25rem;
+    }
+    .del-cancel, .del-confirm {
+      min-height: 44px;
+      font-size: .65rem;
+    }
+
+    /* Reader welcome */
+    .reader-welcome { padding: 2rem 1rem; }
+    .reader-welcome h2 { font-size: .85rem; }
+
+    /* Sidebar section title */
+    .sidebar-section-title { font-size: .6rem; padding: .9rem 1rem .5rem; }
+  }
+
+  /* PASSWORD OVERLAY */
+  #pwOverlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pw-box {
+    width: 320px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .pw-logo {
+    font-family: var(--mono);
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: .25rem;
+  }
+  .pw-label {
+    font-family: var(--mono);
+    font-size: .65rem;
+    color: #7a7870;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: .4rem;
+  }
+  .pw-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: .85rem;
+    padding: .6rem .85rem;
+    outline: none;
+    letter-spacing: .06em;
+    transition: border-color .15s;
+  }
+  .pw-input:focus { border-color: var(--accent); }
+  .pw-input.error { border-color: #c0392b; animation: shake .25s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25%      { transform: translateX(-6px); }
+    75%      { transform: translateX(6px); }
+  }
+  .pw-btn {
+    width: 100%;
+    font-family: var(--mono);
+    font-size: .7rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: .65rem;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .pw-btn:hover { background: transparent; color: var(--ink); }
+  .pw-error {
+    font-family: var(--mono);
+    font-size: .65rem;
+    color: #c0392b;
+    letter-spacing: .04em;
+    min-height: 1em;
+  }
+
+  /* DELETE CONFIRM MODAL */
+  #deleteModal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    z-index: 8000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  #deleteModal.open { display: flex; }
+  .del-box {
+    width: 360px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    padding: 2rem 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    animation: delFadeIn .18s ease;
+  }
+  @keyframes delFadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .del-icon {
+    font-size: 1.25rem;
+    opacity: .35;
+    line-height: 1;
+  }
+  .del-title {
+    font-family: var(--mono);
+    font-size: .78rem;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: .04em;
+  }
+  .del-name {
+    font-family: var(--mono);
+    font-size: .72rem;
+    color: var(--ink-2);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: .5rem .75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .del-hint {
+    font-family: var(--mono);
+    font-size: .65rem;
+    color: var(--ink-3);
+    letter-spacing: .03em;
+    line-height: 1.7;
+  }
+  .del-actions {
+    display: flex;
+    gap: .6rem;
+  }
+  .del-cancel {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    padding: .6rem;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .del-cancel:hover { border-color: var(--ink-2); color: var(--ink); }
+  .del-confirm {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    padding: .6rem;
+    border: 1px solid #7a2020;
+    background: transparent;
+    color: #c0392b;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .del-confirm:hover { background: #c0392b; color: #fff; border-color: #c0392b; }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD OVERLAY -->
+<div id="pwOverlay">
+  <div class="pw-box">
+    <div class="pw-logo">fieps3000</div>
+    <div>
+      <div class="pw-label">Passwort</div>
+      <input type="password" class="pw-input" id="pwInput" placeholder="····················" autofocus/>
+    </div>
+    <div class="pw-error" id="pwError"></div>
+    <button class="pw-btn" id="pwBtn">Entsperren</button>
+  </div>
+</div>
+
+<header>
+  <div class="logo">fieps3000</div>
+  <div class="header-right">
+    <span class="doc-count" id="docCount">0 Dokumente</span>
+  </div>
+</header>
+
+<div class="search-row">
+  <span class="search-icon">⌕</span>
+  <input type="text" class="search-input" placeholder="Suchen…" id="searchInput"/>
+  <div class="filter-btns" id="filterBtns">
+    <button class="filter-btn active" data-filter="all">Alle</button>
+    <button class="filter-btn" data-filter="txt">TXT</button>
+    <button class="filter-btn" data-filter="md">MD</button>
+    <button class="filter-btn" data-filter="pdf">PDF</button>
+  </div>
+</div>
+
+<!-- MOBILE TABS -->
+<div class="mobile-tabs" id="mobileTabs">
+  <button class="mobile-tab active" id="tabList" data-panel="list">
+    Dokumente <span class="mobile-tab-badge" id="mobileCount">0</span>
+  </button>
+  <button class="mobile-tab" id="tabReader" data-panel="reader">
+    Lesen
+  </button>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section-title">Dokumente</div>
+
+    <div class="upload-zone" id="uploadZone">
+      <div class="upload-icon">↑</div>
+      <p><strong>Datei hochladen</strong><br>.txt, .md, .csv, .json, .pdf</p>
+      <input type="file" id="fileInput" multiple accept=".txt,.md,.csv,.json,.pdf,.html,.rtf"/>
+    </div>
+
+    <div class="url-zone" id="urlZone">
+      <div class="url-zone-header">
+        <span class="url-zone-icon">⊞</span>
+        <span class="url-zone-label">Kalender / URL einbetten</span>
+        <button class="url-zone-toggle" id="urlZoneToggle">+</button>
+      </div>
+      <div class="url-zone-body" id="urlZoneBody" style="display:none">
+        <input type="text" class="url-input" id="urlInput" placeholder="https://calendar.google.com/calendar/embed?src=…"/>
+        <input type="text" class="url-name-input" id="urlNameInput" placeholder="Name (z.B. Team-Kalender)"/>
+        <button class="url-add-btn" id="urlAddBtn">Hinzufügen</button>
+      </div>
+    </div>
+
+    <div class="doc-list" id="docList">
+      <div class="empty-state">
+        <p>Noch keine Dokumente.<br>Lade eine Datei hoch,<br>um zu beginnen.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- READER -->
+  <div class="reader" id="reader">
+    <div class="reader-welcome" id="readerWelcome">
+      <div class="big-icon">◫</div>
+      <h2>Kein Dokument geöffnet</h2>
+      <p>Lade Dateien hoch und wähle ein Dokument aus der Liste, um es hier zu lesen.</p>
+    </div>
+  </div>
+</div>
+
+<div class="reader-toolbar" id="toolbar" style="display:none">
+  <div class="toolbar-left" id="toolbarInfo"></div>
+  <div class="toolbar-right">
+    <button class="tool-btn" id="btnFontSm">A−</button>
+    <button class="tool-btn" id="btnFontLg">A+</button>
+    <button class="tool-btn" id="btnCopy">Kopieren</button>
+    <button class="tool-btn" id="btnDownload">↓ Speichern</button>
+  </div>
+</div>
+
+<script>
+  // ══════════════════════════════════════════════════════════════════════════
+  // SUPABASE KONFIGURATION
+  // ══════════════════════════════════════════════════════════════════════════
+  const SUPABASE_URL  = 'https://bmlaughohmvgafrmrwaf.supabase.co';
+  const SUPABASE_KEY  = 'sb_publishable_44lEghgdewjC_HgZkI8wJw_ZY0rwu-E';
+  // ══════════════════════════════════════════════════════════════════════════
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // ── Password Protection (Hash-basiert via Supabase config-Tabelle) ─────────
+  // Passwörter werden als SHA-256-Hash in der Supabase-Tabelle "config" gespeichert.
+  // Passwort hinzufügen: SQL Editor →
+  //   INSERT INTO config (key, value) VALUES ('pw_gruppe', encode(digest('passwort', 'sha256'), 'hex'));
+  // Passwort ändern: SQL Editor →
+  //   UPDATE config SET value = encode(digest('neuespasswort', 'sha256'), 'hex') WHERE key = 'pw_gruppe';
+
+  const pwOverlay = document.getElementById('pwOverlay');
+  const pwInput   = document.getElementById('pwInput');
+  const pwBtn     = document.getElementById('pwBtn');
+  const pwError   = document.getElementById('pwError');
+
+  let activeGruppe = sessionStorage.getItem('archiv_gruppe') || null;
+  if (activeGruppe) pwOverlay.remove();
+
+  async function hashPasswort(pw) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+    return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function checkPassword() {
+    pwBtn.disabled = true;
+    pwBtn.textContent = '…';
+    pwError.textContent = '';
+
+    const hash = await hashPasswort(pwInput.value);
+
+    const { data, error } = await sb
+      .from('config')
+      .select('key, value')
+      .like('key', 'pw_%');
+
+    if (error || !data) {
+      pwError.textContent = 'Verbindungsfehler.';
+      pwBtn.disabled = false;
+      pwBtn.textContent = 'Entsperren';
+      return;
+    }
+
+    const treffer = data.find(r => r.value === hash);
+
+    if (treffer) {
+      activeGruppe = treffer.key.replace('pw_', '');
+      sessionStorage.setItem('archiv_gruppe', activeGruppe);
+      pwOverlay.style.opacity = '0';
+      pwOverlay.style.transition = 'opacity .3s';
+      setTimeout(() => { pwOverlay.remove(); loadDocs(); }, 300);
+    } else {
+      pwError.textContent = 'Falsches Passwort.';
+      pwInput.classList.remove('error');
+      void pwInput.offsetWidth;
+      pwInput.classList.add('error');
+      pwInput.value = '';
+      setTimeout(() => pwInput.classList.remove('error'), 400);
+    }
+
+    pwBtn.disabled = false;
+    pwBtn.textContent = 'Entsperren';
+  }
+
+  pwBtn.addEventListener('click', checkPassword);
+  pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkPassword(); });
+
+  // ── State ──────────────────────────────────────────────────────────────────
+  let docs = [];
+  let activeId = null;
+  let searchQuery = '';
+  let activeFilter = 'all';
+  let fontSize = 'md';
+
+  const reader = document.getElementById('reader');
+  const toolbar = document.getElementById('toolbar');
+
+  // ── DB Helpers ─────────────────────────────────────────────────────────────
+  async function loadDocs() {
+    if (!activeGruppe) return;
+    const { data, error } = await sb
+      .from('documents')
+      .select('*')
+      .eq('gruppe', activeGruppe)
+      .order('added_ts', { ascending: false });
+    if (error) { console.error('Laden fehlgeschlagen:', error); return; }
+    docs = data.map(r => ({
+      id: r.id,
+      name: r.name,
+      ext: r.ext,
+      content: r.content,
+      words: r.words,
+      chars: r.chars,
+      size: r.size,
+      added: r.added,
+      tags: r.tags || []
+    }));
+    renderList();
+  }
+
+  async function saveDoc(doc) {
+    const { error } = await sb.from('documents').upsert({
+      id: doc.id,
+      name: doc.name,
+      ext: doc.ext,
+      content: doc.content,
+      words: doc.words,
+      chars: doc.chars,
+      size: doc.size,
+      added: doc.added,
+      added_ts: new Date().toISOString(),
+      tags: doc.tags,
+      gruppe: activeGruppe
+    });
+    if (error) console.error('Speichern fehlgeschlagen:', error);
+  }
+
+  async function deleteDocFromDB(id) {
+    const { error } = await sb.from('documents').delete().eq('id', id);
+    if (error) console.error('Löschen fehlgeschlagen:', error);
+  }
+
+  // ── Realtime ───────────────────────────────────────────────────────────────
+  sb.channel('documents')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'documents' }, () => {
+      loadDocs();
+    })
+    .subscribe();
+
+  // ── Upload ─────────────────────────────────────────────────────────────────
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput  = document.getElementById('fileInput');
+
+  uploadZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', e => handleFiles(e.target.files));
+
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag-over');
+    handleFiles(e.dataTransfer.files);
+  });
+
+  function handleFiles(files) {
+    [...files].forEach(file => {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const reader2 = new FileReader();
+
+      reader2.onload = async e => {
+        const content = e.target.result;
+        const words = content.trim().split(/\s+/).filter(Boolean).length;
+        const doc = {
+          id: crypto.randomUUID(),
+          name: file.name,
+          ext: ext,
+          content: content,
+          words: words,
+          chars: content.length,
+          size: formatSize(file.size),
+          added: new Date().toLocaleDateString('de-DE', { day:'2-digit', month:'short', year:'numeric' }),
+          tags: []
+        };
+        await saveDoc(doc);
+        await loadDocs();
+        openDoc(doc.id);
+      };
+
+      if (ext === 'pdf') {
+        reader2.readAsDataURL(file);
+      } else {
+        reader2.readAsText(file, 'UTF-8');
+      }
+    });
+    fileInput.value = '';
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/1024/1024).toFixed(1) + ' MB';
+  }
+
+  // ── List ───────────────────────────────────────────────────────────────────
+  function renderList() {
+    const list = document.getElementById('docList');
+    const count = document.getElementById('docCount');
+
+    let filtered = docs.filter(d => {
+      const q = searchQuery.toLowerCase();
+      const matchSearch = !q || d.name.toLowerCase().includes(q) || d.content.toLowerCase().includes(q) || d.tags.some(t => t.toLowerCase().includes(q));
+      const matchFilter = activeFilter === 'all' || d.ext === activeFilter;
+      return matchSearch && matchFilter;
+    });
+
+    count.textContent = docs.length + ' Dokument' + (docs.length !== 1 ? 'e' : '');
+    updateMobileBadge();
+
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty-state"><p>${docs.length ? 'Keine Ergebnisse.' : 'Noch keine Dokumente.<br>Lade eine Datei hoch,<br>um zu beginnen.'}</p></div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(doc => `
+      <div class="doc-item ${doc.id === activeId ? 'active' : ''}" data-id="${doc.id}">
+        <div class="doc-icon">${extIcon(doc.ext)}</div>
+        <div class="doc-meta">
+          <div class="doc-name">${esc(doc.name)}</div>
+          <div class="doc-info">${doc.words.toLocaleString('de')} Wörter · ${doc.added}</div>
+          ${doc.tags.length ? `<div style="margin-top:.3rem;display:flex;gap:.3rem;flex-wrap:wrap">${doc.tags.map(t=>`<span style="font-family:var(--mono);font-size:.6rem;background:var(--tag-bg);padding:.1rem .45rem;color:var(--ink-2)">${esc(t)}</span>`).join('')}</div>` : ''}
+        </div>
+        <button class="doc-delete" data-del="${doc.id}" title="Löschen">×</button>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('.doc-item').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target.dataset.del) return;
+        openDoc(el.dataset.id);
+      });
+    });
+    list.querySelectorAll('.doc-delete').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        deleteDoc(btn.dataset.del);
+      });
+    });
+  }
+
+  function extIcon(ext) {
+    const map = { txt:'¶', md:'#', csv:'≡', json:'{}', pdf:'⊞', html:'<>', rtf:'¶', embed:'⊟' };
+    return map[ext] || '·';
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ── Open ───────────────────────────────────────────────────────────────────
+  function openDoc(id) {
+    activeId = id;
+    const doc = docs.find(d => d.id === id);
+    if (!doc) return;
+
+    renderList();
+
+    if (doc.ext === 'embed') {
+      document.getElementById('readerWelcome')?.remove();
+      reader.innerHTML = `
+        <div class="reader-header">
+          <div class="reader-title">${esc(doc.name)}</div>
+          <div class="reader-stats">
+            <div class="reader-stat">Typ <span>Einbettung</span></div>
+            <div class="reader-stat">Hinzugefügt <span>${doc.added}</span></div>
+          </div>
+          ${renderTagsHTML(doc)}
+        </div>
+        <iframe src="${doc.content}" width="100%" height="680px" style="border:1px solid var(--line);" frameborder="0" scrolling="no"></iframe>
+      `;
+      setupTagInput(doc);
+      toolbar.style.display = 'flex';
+      document.getElementById('toolbarInfo').textContent = doc.name;
+      return;
+    }
+
+    if (doc.ext === 'html') {
+      document.getElementById('readerWelcome')?.remove();
+      const blob = new Blob([doc.content], {type: 'text/html'});
+      const blobUrl = URL.createObjectURL(blob);
+      reader.innerHTML = `
+        <div class="reader-header">
+          <div class="reader-title">${esc(doc.name)}</div>
+          <div class="reader-stats">
+            <div class="reader-stat">Typ <span>HTML</span></div>
+            <div class="reader-stat">Größe <span>${doc.size}</span></div>
+            <div class="reader-stat">Hinzugefügt <span>${doc.added}</span></div>
+          </div>
+          ${renderTagsHTML(doc)}
+        </div>
+        <iframe src="${blobUrl}" width="100%" height="600px" style="border:1px solid var(--line); background:#fff;" sandbox="allow-same-origin allow-scripts"></iframe>
+      `;
+      setupTagInput(doc);
+      toolbar.style.display = 'flex';
+      document.getElementById('toolbarInfo').textContent = doc.name;
+      return;
+    }
+
+    if (doc.ext === 'pdf') {
+      document.getElementById('readerWelcome')?.remove();
+      reader.innerHTML = `
+        <div class="reader-header">
+          <div class="reader-title">${esc(doc.name)}</div>
+          <div class="reader-stats">
+            <div class="reader-stat">Typ <span>PDF</span></div>
+            <div class="reader-stat">Größe <span>${doc.size}</span></div>
+            <div class="reader-stat">Hinzugefügt <span>${doc.added}</span></div>
+          </div>
+          ${renderTagsHTML(doc)}
+        </div>
+        <embed src="${doc.content}" type="application/pdf" width="100%" height="600px" style="border:1px solid var(--line)"/>
+      `;
+      setupTagInput(doc);
+      toolbar.style.display = 'flex';
+      document.getElementById('toolbarInfo').textContent = doc.name;
+      return;
+    }
+
+    const readTime = Math.ceil(doc.words / 200);
+
+    reader.className = 'reader font-size-' + fontSize;
+    reader.innerHTML = `
+      <div class="reader-header">
+        <div class="reader-title">${esc(doc.name)}</div>
+        <div class="reader-stats">
+          <div class="reader-stat">Wörter <span>${doc.words.toLocaleString('de')}</span></div>
+          <div class="reader-stat">Zeichen <span>${doc.chars.toLocaleString('de')}</span></div>
+          <div class="reader-stat">Lesezeit <span>~${readTime} Min.</span></div>
+          <div class="reader-stat">Hinzugefügt <span>${doc.added}</span></div>
+        </div>
+        ${renderTagsHTML(doc)}
+      </div>
+      <div class="reader-body" id="readerBody">${esc(doc.content)}</div>
+    `;
+
+    setupTagInput(doc);
+    toolbar.style.display = 'flex';
+    document.getElementById('toolbarInfo').textContent = doc.words.toLocaleString('de') + ' Wörter · ' + readTime + ' Min. Lesezeit';
+  }
+
+  function renderTagsHTML(doc) {
+    return `
+      <div class="tag-row" id="tagRow">
+        ${doc.tags.map(t => `<span class="tag" data-tag="${esc(t)}" title="Tag entfernen">${esc(t)} ×</span>`).join('')}
+        <input class="add-tag-input" id="tagInput" placeholder="+ Tag" maxlength="20"/>
+      </div>
+    `;
+  }
+
+  function setupTagInput(doc) {
+    const tagRow = document.getElementById('tagRow');
+    const tagInput = document.getElementById('tagInput');
+
+    tagRow.querySelectorAll('.tag').forEach(el => {
+      el.addEventListener('click', async () => {
+        doc.tags = doc.tags.filter(t => t !== el.dataset.tag);
+        await saveDoc(doc);
+        openDoc(doc.id);
+        renderList();
+      });
+    });
+
+    tagInput.addEventListener('keydown', async e => {
+      if ((e.key === 'Enter' || e.key === ',') && tagInput.value.trim()) {
+        e.preventDefault();
+        const tag = tagInput.value.trim().replace(',','');
+        if (tag && !doc.tags.includes(tag)) {
+          doc.tags.push(tag);
+          await saveDoc(doc);
+          openDoc(doc.id);
+          renderList();
+        }
+      }
+    });
+  }
+
+  function deleteDoc(id) {
+    showDeleteModal(id);
+  }
+
+  // ── Search & Filter ────────────────────────────────────────────────────────
+  document.getElementById('searchInput').addEventListener('input', e => {
+    searchQuery = e.target.value;
+    renderList();
+  });
+
+  document.getElementById('filterBtns').addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    renderList();
+  });
+
+  // ── Font size ──────────────────────────────────────────────────────────────
+  const sizes = ['sm','md','lg','xl'];
+  document.getElementById('btnFontSm').addEventListener('click', () => {
+    const i = sizes.indexOf(fontSize);
+    if (i > 0) { fontSize = sizes[i-1]; reader.className = 'reader font-size-' + fontSize; }
+  });
+  document.getElementById('btnFontLg').addEventListener('click', () => {
+    const i = sizes.indexOf(fontSize);
+    if (i < sizes.length-1) { fontSize = sizes[i+1]; reader.className = 'reader font-size-' + fontSize; }
+  });
+
+  // ── Copy / Download ────────────────────────────────────────────────────────
+  document.getElementById('btnCopy').addEventListener('click', () => {
+    const doc = docs.find(d => d.id === activeId);
+    if (!doc) return;
+    navigator.clipboard.writeText(doc.content).then(() => {
+      const btn = document.getElementById('btnCopy');
+      btn.textContent = 'Kopiert!';
+      setTimeout(() => btn.textContent = 'Kopieren', 1500);
+    });
+  });
+
+  document.getElementById('btnDownload').addEventListener('click', () => {
+    const doc = docs.find(d => d.id === activeId);
+    if (!doc) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([doc.content], {type:'text/plain'}));
+    a.download = doc.name;
+    a.click();
+  });
+
+  // ── Mobile Tab Switching ───────────────────────────────────────────────────
+  const sidebar = document.querySelector('.sidebar');
+  const readerEl = document.getElementById('reader');
+  let mobilePanel = 'list'; // 'list' or 'reader'
+
+  function isMobile() { return window.innerWidth <= 700; }
+
+  function switchMobilePanel(panel) {
+    mobilePanel = panel;
+    document.querySelectorAll('.mobile-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(panel === 'list' ? 'tabList' : 'tabReader').classList.add('active');
+    if (panel === 'list') {
+      sidebar.classList.remove('panel-hidden');
+      readerEl.classList.add('panel-hidden');
+    } else {
+      sidebar.classList.add('panel-hidden');
+      readerEl.classList.remove('panel-hidden');
+    }
+  }
+
+  document.getElementById('tabList').addEventListener('click', () => { if (isMobile()) switchMobilePanel('list'); });
+  document.getElementById('tabReader').addEventListener('click', () => { if (isMobile()) switchMobilePanel('reader'); });
+
+  // Patch openDoc to auto-switch to reader on mobile
+  const _origOpenDoc = openDoc;
+  // wrap after definition — done inline below in openDoc calls
+  document.getElementById('docList').addEventListener('click', () => {
+    if (isMobile()) setTimeout(() => switchMobilePanel('reader'), 50);
+  });
+
+  // Keep mobileCount badge in sync
+  function updateMobileBadge() {
+    document.getElementById('mobileCount').textContent = docs.length;
+  }
+
+  // Re-sync panel classes on resize
+  window.addEventListener('resize', () => {
+    if (!isMobile()) {
+      sidebar.classList.remove('panel-hidden');
+      readerEl.classList.remove('panel-hidden');
+    } else {
+      switchMobilePanel(mobilePanel);
+    }
+  });
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+  loadDocs().then(() => updateMobileBadge());
+
+  // ── URL Embed ──────────────────────────────────────────────────────────────
+  const urlZoneToggle = document.getElementById('urlZoneToggle');
+  const urlZoneBody   = document.getElementById('urlZoneBody');
+  const urlInput      = document.getElementById('urlInput');
+  const urlNameInput  = document.getElementById('urlNameInput');
+  const urlAddBtn     = document.getElementById('urlAddBtn');
+
+  urlZoneToggle.addEventListener('click', () => {
+    const open = urlZoneBody.style.display !== 'none';
+    urlZoneBody.style.display = open ? 'none' : 'flex';
+    urlZoneToggle.textContent = open ? '+' : '−';
+  });
+
+  document.getElementById('urlZone').querySelector('.url-zone-header').addEventListener('click', e => {
+    if (e.target === urlZoneToggle) return;
+    urlZoneToggle.click();
+  });
+
+  async function addEmbedDoc() {
+    const url  = urlInput.value.trim();
+    const name = urlNameInput.value.trim() || 'Einbettung';
+    if (!url) return;
+
+    const doc = {
+      id: crypto.randomUUID(),
+      name: name,
+      ext: 'embed',
+      content: url,
+      words: 0,
+      chars: 0,
+      size: '—',
+      added: new Date().toLocaleDateString('de-DE', { day:'2-digit', month:'short', year:'numeric' }),
+      tags: []
+    };
+    await saveDoc(doc);
+    await loadDocs();
+    openDoc(doc.id);
+    urlInput.value = '';
+    urlNameInput.value = '';
+    urlZoneBody.style.display = 'none';
+    urlZoneToggle.textContent = '+';
+  }
+
+  urlAddBtn.addEventListener('click', addEmbedDoc);
+  urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') urlNameInput.focus(); });
+  urlNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') addEmbedDoc(); });
+</script>
+
+<!-- DELETE CONFIRM MODAL -->
+<div id="deleteModal">
+  <div class="del-box">
+    <div class="del-icon">⊠</div>
+    <div class="del-title">Dokument löschen?</div>
+    <div class="del-name" id="delDocName"></div>
+    <div class="del-hint">Diese Aktion kann nicht rückgängig gemacht werden.<br>Das Dokument wird dauerhaft entfernt.</div>
+    <div class="del-actions">
+      <button class="del-cancel" id="delCancel">Abbrechen</button>
+      <button class="del-confirm" id="delConfirm">Löschen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Delete Modal ───────────────────────────────────────────────────────────
+  const deleteModal  = document.getElementById('deleteModal');
+  const delDocName   = document.getElementById('delDocName');
+  const delCancel    = document.getElementById('delCancel');
+  const delConfirm   = document.getElementById('delConfirm');
+  let pendingDeleteId = null;
+
+  function showDeleteModal(id) {
+    const doc = docs.find(d => d.id === id);
+    if (!doc) return;
+    pendingDeleteId = id;
+    delDocName.textContent = doc.name;
+    deleteModal.classList.add('open');
+    delConfirm.focus();
+  }
+
+  function closeDeleteModal() {
+    deleteModal.classList.remove('open');
+    pendingDeleteId = null;
+  }
+
+  delCancel.addEventListener('click', closeDeleteModal);
+  deleteModal.addEventListener('click', e => { if (e.target === deleteModal) closeDeleteModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDeleteModal(); });
+
+  delConfirm.addEventListener('click', async () => {
+    if (pendingDeleteId === null) return;
+    await deleteDocFromDB(pendingDeleteId);
+    docs = docs.filter(d => d.id !== pendingDeleteId);
+    if (activeId === pendingDeleteId) {
+      activeId = null;
+      reader.innerHTML = `<div class="reader-welcome" id="readerWelcome">
+        <div class="big-icon">◫</div>
+        <h2>Kein Dokument geöffnet</h2>
+        <p>Wähle ein Dokument aus der Liste.</p>
+      </div>`;
+      toolbar.style.display = 'none';
+    }
+    renderList();
+    closeDeleteModal();
+  });
+</script>
+</body>
+</html>
